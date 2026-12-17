@@ -1,0 +1,16 @@
+{
+  "name": "Buscador de componentes",
+  "short_name": "Buscador",
+  "description": "Pieza, carcasa y perno a partir de las medidas de un diseño; búsqueda de componentes en ensambles y matrices.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f4f7",
+  "theme_color": "#1f3a5f",
+  "lang": "es",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

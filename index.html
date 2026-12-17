@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buscador de componentes</title>
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buscador">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<style>
+:root{--az:#1f3a5f;--az2:#2e5c8a;--fondo:#f2f4f7;--borde:#d5dbe3;--ok:#1d7a3a;--no:#b3261e;--gris:#5f6b7a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:#1a1f26;font-size:16px}
+header{background:var(--az);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px;font-weight:600}
+header small{opacity:.75;font-size:12px}
+nav{display:flex;background:var(--az2);position:sticky;top:calc(env(safe-area-inset-top) + 58px);z-index:5}
+nav button{flex:1;background:none;border:0;color:#cfe0f2;padding:12px 4px;font-size:15px;border-bottom:3px solid transparent}
+nav button.act{color:#fff;border-bottom-color:#fff;font-weight:600}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 24px);max-width:900px;margin:0 auto}
+.panel{display:none}.panel.act{display:block}
+.caja{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:12px;margin-bottom:12px}
+.caja h2{font-size:15px;margin:0 0 10px;color:var(--az)}
+.fila{display:grid;grid-template-columns:1fr 92px 70px;gap:6px;align-items:center;margin-bottom:8px}
+.fila label{font-size:14px}
+.fila .tol{font-size:11px;color:var(--gris);text-align:center}
+input,select{width:100%;padding:10px;font-size:16px;border:1px solid var(--borde);border-radius:8px;background:#fff}
+.enc{display:grid;grid-template-columns:1fr 92px 70px;gap:6px;font-size:11px;color:var(--gris);margin-bottom:4px}
+.botones{display:flex;gap:8px}
+.btn{flex:1;padding:13px;border:0;border-radius:9px;font-size:16px;font-weight:600;background:var(--az);color:#fff}
+.btn.sec{background:#e3e8ef;color:#1a1f26}
+.veredicto{font-weight:700;padding:12px;border-radius:9px;margin-bottom:12px}
+.veredicto.ok{background:#e4f3e8;color:var(--ok)}.veredicto.no{background:#fbe9e7;color:var(--no)}
+.tarj{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.tarj .tit{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:16px}
+.tarj .dato{font-size:14px;margin-top:3px;color:#333}
+.tarj .dato b{color:var(--gris);font-weight:500}
+.tarj .dif{font-size:13px;color:var(--gris);margin-top:4px}
+.et{font-size:12px;padding:2px 8px;border-radius:12px;font-weight:600;white-space:nowrap}
+.et.ok{background:#e4f3e8;color:var(--ok)}.et.no{background:#fbe9e7;color:var(--no)}.et.sd{background:#eceff3;color:var(--gris)}
+.sec-t{font-size:14px;font-weight:700;color:var(--az);margin:16px 2px 8px;text-transform:uppercase;letter-spacing:.3px}
+.vacio{color:var(--gris);font-size:14px;padding:4px 2px 8px}
+.ref{color:var(--az2);text-decoration:underline;cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0}
+.chk input{width:auto}
+.nota{font-size:13px;color:var(--gris);line-height:1.45}
+table.cot{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+table.cot th,table.cot td{border:1px solid var(--borde);padding:5px;text-align:center}
+table.cot th{background:#e3e8ef}
+.scroll{overflow-x:auto;border-radius:8px}
+.grupo{margin-bottom:10px}
+.grupo>summary{font-weight:600;font-size:14px;padding:8px 2px;cursor:pointer}
+.barra{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.barra button,.barra label{background:#fff;color:var(--az);border:0;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:600;cursor:pointer}
+.barra input{display:none}
+.instalar{background:#fff7e0;border-bottom:1px solid #e8d9a8;padding:10px 14px;font-size:14px;line-height:1.4}
+.instalar button{margin-left:6px;padding:6px 10px;border:0;border-radius:7px;background:var(--az);color:#fff;font-weight:600}
+.espera{position:fixed;inset:0;background:rgba(20,30,45,.55);display:none;align-items:center;justify-content:center;z-index:20}
+.espera div{background:#fff;padding:18px 22px;border-radius:12px;font-weight:600;max-width:80%}
+</style>
+</head>
+<body>
+<header><h1>Buscador de componentes</h1><small id="info">Cargando base...</small>
+<div id="barra" class="barra"></div></header>
+<div id="instalar" class="instalar" style="display:none"></div>
+<nav><button data-p="dis" class="act">Diseño</button><button data-p="comp">Componente</button><button data-p="ayuda">Ayuda</button></nav>
+<main>
+
+<section id="dis" class="panel act">
+  <div class="caja">
+    <div class="fila" style="grid-template-columns:1fr 2fr"><label>Aplicación</label><select id="aplic"></select></div>
+  </div>
+  <div class="caja">
+    <h2>Perno</h2>
+    <div class="enc"><span>Medida</span><span>Valor</span><span>Tol. ±</span></div>
+    <div class="fila"><label>Rosca</label><input id="vR" placeholder="M14x1,5" autocapitalize="characters"><span class="tol">exacta</span></div>
+    <div class="fila"><label>Esfera (mm)</label><input id="vE" inputmode="decimal"><input id="tE" inputmode="decimal" value="0,5"></div>
+    <div class="fila"><label>Longitud total (mm)</label><input id="vL" inputmode="decimal"><input id="tL" inputmode="decimal" value="2"></div>
+    <div class="fila"><label>Diám. rosca (mm)</label><input id="vD" inputmode="decimal"><input id="tD" inputmode="decimal" value="0,2"></div>
+    <div class="fila"><label>Cono</label><input id="vC"><span class="tol">texto</span></div>
+  </div>
+  <div class="caja">
+    <h2>Carcasa</h2>
+    <div class="enc"><span>Medida</span><span>Valor</span><span>Tol. ±</span></div>
+    <div class="fila"><label>Rosca interna</label><input id="vRI" placeholder="M14x1,5" autocapitalize="characters"><span class="tol">exacta</span></div>
+    <div class="fila"><label>Aloj. casquillo (mm)</label><input id="vA" inputmode="decimal"><input id="tA" inputmode="decimal" value="0,5"></div>
+    <div class="fila"><label>Altura aloj. (mm)</label><input id="vH" inputmode="decimal"><input id="tH" inputmode="decimal" value="1"></div>
+  </div>
+  <div class="botones"><button class="btn" id="bBuscar">Buscar</button><button class="btn sec" id="bLimpiar">Limpiar</button></div>
+  <div id="resDis" style="margin-top:14px"></div>
+</section>
+
+<section id="comp" class="panel">
+  <div class="caja">
+    <div class="fila" style="grid-template-columns:1fr"><input id="q" placeholder="Referencia: casquillo, perno, carcasa, forja, ensamble..." autocapitalize="characters"></div>
+    <label class="chk"><input type="checkbox" id="parcial"> Buscar también coincidencias parciales</label>
+    <div class="botones"><button class="btn" id="bComp">Buscar</button><button class="btn sec" id="bCompL">Limpiar</button></div>
+  </div>
+  <div id="resComp"></div>
+</section>
+
+<section id="ayuda" class="panel">
+  <div class="caja nota">
+    <h2>Nuevo diseño</h2>
+    Escriba las medidas críticas que tenga. Las roscas deben ser iguales (por ejemplo M14x1,5; para rosca izquierda agregue IZQ). Las medidas en milímetros se comparan con la tolerancia ±. El programa ordena las piezas de la más parecida a la menos parecida, muestra los ensambles que las usan y da el resultado: qué ensamble sirve, qué combinación de carcasa y perno se puede usar, o que no aplica ninguna.
+    <h2 style="margin-top:14px">Buscar componente</h2>
+    Escriba una referencia (por ejemplo un casquillo) y verá en qué ensambles aparece, los datos de la pieza y sus cotas en las matrices de operación. Toque cualquier referencia subrayada para buscarla.
+    <h2 style="margin-top:14px">Base de datos</h2>
+    <span id="infoBase"></span><br><span id="ayudaBase"></span>
+  </div>
+</section>
+</main>
+
+<div id="espera" class="espera"><div id="esperaTxt">Procesando...</div></div>
+<script>
+"use strict";
+const NO_CUMPLE = 1e6;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const txt = v => (v === null || v === undefined) ? "" : String(v).trim();
+const clave = s => txt(s).replace(/[\s\r\n]/g, "").toUpperCase();
+const sinCeros = s => s.replace(/^0+(?=.)/, "");
+const fmt = x => String(Math.round(x * 1000) / 1000).replace(".", ",");
+
+function numV(v) {
+  if (typeof v === "number") return v;
+  const s = txt(v).replace(/,/g, ".");
+  const m = s.match(/\d+(\.\d+)?/);
+  return m ? parseFloat(m[0]) : null;
+}
+function normRosca(s) {
+  const u = txt(s).toUpperCase().replace(/,/g, ".").replace(/\s/g, "").replace(/×/g, "X");
+  const m = u.match(/M(\d+(?:\.\d+)?)X(\d+(?:\.\d+)?)/);
+  if (!m) return "";
+  let r = "M" + m[1] + "x" + m[2];
+  if (u.includes("IZQ") || u.includes("LH") || u.includes("(L)")) r += " IZQ";
+  return r;
+}
+function tabla(nombre) {
+  const t = window.BASE[nombre], h = t[0], ix = {};
+  h.forEach((c, j) => ix[txt(c).toUpperCase()] = j);
+  return { h, filas: t.slice(1), c: n => (n in ix ? ix[n] : -1) };
+}
+const celda = (f, j) => j >= 0 ? f[j] : "";
+
+let P, E, C, MODO = "celular";
+// ---------------------------------------------------------------- BASE DE DATOS (PC: programa portable; celular: archivo cargado)
+const BD = {
+  abrir() { return new Promise((ok, mal) => { const r = indexedDB.open("buscador", 1); r.onupgradeneeded = () => r.result.createObjectStore("base"); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); }); },
+  async leer() { const db = await this.abrir(); return new Promise(ok => { const q = db.transaction("base").objectStore("base").get("actual"); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); },
+  async guardar(b) { const db = await this.abrir(); return new Promise((ok, mal) => { const tx = db.transaction("base", "readwrite"); tx.objectStore("base").put(b, "actual"); tx.oncomplete = ok; tx.onerror = () => mal(tx.error); }); }
+};
+const esperar = (si, t) => { $("esperaTxt").textContent = t || "Procesando..."; $("espera").style.display = si ? "flex" : "none"; };
+const resumen = b => `Base del ${b.fecha}: ${b.Piezas.length - 1} piezas, ${b.Ensambles.length - 1} ensambles, ${b.Cotas.length - 1} cotas.`;
+function valida(b) { return b && Array.isArray(b.Piezas) && Array.isArray(b.Ensambles) && Array.isArray(b.Cotas) && b.Piezas[0] && b.Piezas[0][0] === "REFERENCIA"; }
+async function api(ruta, metodo) { const r = await fetch("api/" + ruta, { method: metodo || "GET", cache: "no-store" }); if (!r.ok) throw new Error(await r.text()); return r.json(); }
+
+async function arrancar() {
+  try { const e = await api("estado"); MODO = "pc"; barraPC(e); } catch (x) { MODO = "celular"; barraCelular(); }
+  if (MODO === "pc") {
+    try { const r = await fetch("base.json", { cache: "no-store" }); if (!r.ok) throw 0; usarBase(await r.json()); }
+    catch (x) { sinBase("No hay base todavía. Pulse Actualizar."); }
+  } else {
+    const b = await BD.leer(); if (b) usarBase(b); else sinBase("Para empezar, toque Cargar base y escoja el archivo Base_buscador_V-02.json que genera el programa del computador.");
+    avisoInstalar();
+    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+  }
+}
+function sinBase(t) { $("info").textContent = t; $("infoBase").textContent = t; $("resDis").innerHTML = aviso(t); }
+function barraPC(e) {
+  $("barra").innerHTML = `<button id="bAct">Actualizar</button><button id="bCarp">Cambiar carpeta</button><button id="bCel">Base para celular</button>`;
+  $("ayudaBase").textContent = "Carpeta de datos: " + e.carpeta + ". Actualizar vuelve a leer las matrices y las bases de datos de esa carpeta y crea el archivo para los celulares en la carpeta Para celular del programa.";
+  $("bAct").onclick = async () => { esperar(true, "Actualizando la base con las matrices de la carpeta. Tarda unos segundos..."); try { const r = await api("actualizar", "POST"); const b = await (await fetch("base.json", { cache: "no-store" })).json(); usarBase(b); esperar(false); alert("Base actualizada.\n" + resumen(b) + "\n\nArchivo para los celulares:\n" + r.celular); } catch (x) { esperar(false); alert("No se pudo actualizar: " + x.message); } };
+  $("bCarp").onclick = async () => { esperar(true, "Escoja la carpeta en la ventana que se abrió..."); try { const r = await api("carpeta", "POST"); esperar(false); if (r.cambio) { $("ayudaBase").textContent = "Carpeta de datos: " + r.carpeta; $("bAct").click(); } } catch (x) { esperar(false); alert(x.message); } };
+  $("bCel").onclick = async () => { try { const r = await api("celular", "POST"); alert("El archivo para los celulares está en:\n" + r.celular + "\n\nSe abrió la carpeta. Envíelo por WhatsApp o súbalo a Google Drive y en el celular toque Cargar base."); } catch (x) { alert(x.message); } };
+  setInterval(() => fetch("api/ping", { cache: "no-store" }).catch(() => {}), 15000);
+}
+function barraCelular() {
+  $("barra").innerHTML = `<label>Cargar base<input type="file" id="fBase" accept=".json,application/json"></label>`;
+  $("ayudaBase").textContent = "La base se carga desde el archivo Base_buscador_V-02.json que genera el programa del computador (botón Actualizar). Cuando cambien las matrices, cargue el archivo nuevo: reemplaza al anterior. La base queda guardada en este teléfono y funciona sin internet.";
+  $("fBase").onchange = async ev => {
+    const a = ev.target.files[0]; if (!a) return; esperar(true, "Cargando la base...");
+    try { const b = JSON.parse(await a.text()); if (!valida(b)) throw new Error("El archivo no es una base del buscador."); await BD.guardar(b); usarBase(b); esperar(false); alert("Base cargada.\n" + resumen(b)); }
+    catch (x) { esperar(false); alert("No se pudo cargar: " + x.message); }
+    ev.target.value = "";
+  };
+}
+let pedidoInstalar = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedidoInstalar = e; avisoInstalar(); });
+function avisoInstalar() {
+  const ya = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone; if (ya) { $("instalar").style.display = "none"; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), so = new URLSearchParams(location.search).get("so");
+  let h = "";
+  if (pedidoInstalar) h = `Instale la aplicación en este teléfono: <button id="bInst">Instalar</button>`;
+  else if (ios || so === "iphone") h = "Para instalarla en el iPhone: abra esta página en Safari, toque el botón Compartir (el cuadro con la flecha hacia arriba) y luego <b>Agregar a inicio</b>.";
+  else h = "Para instalarla en Android: abra esta página en Chrome, toque el menú (tres puntos) y luego <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.";
+  $("instalar").innerHTML = h; $("instalar").style.display = "block";
+  const b = $("bInst"); if (b) b.onclick = async () => { pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; $("instalar").style.display = "none"; };
+}
+function usarBase(b) {
+  window.BASE = b;
+  P = tabla("Piezas"); E = tabla("Ensambles"); C = tabla("Cotas");
+  const inf = resumen(b);
+  $("info").textContent = inf; $("infoBase").textContent = inf; $("resDis").innerHTML = ""; $("resComp").innerHTML = "";
+  const cA = P.c("APLICACION"), apl = new Set();
+  P.filas.forEach(f => { const a = txt(f[cA]); if (a) a.split(/[,\/]/).forEach(x => x.trim() && apl.add(x.trim().toUpperCase())); });
+  $("aplic").innerHTML = '<option value="">Todas</option>' + [...apl].filter(a => !apl.has(a + "S") && !apl.has(a + "ES")).sort().map(a => `<option>${esc(a)}</option>`).join("");
+}
+
+// ---------------------------------------------------------------- NUEVO DISEÑO
+function entrada(idV, idT, tolDef, esTexto) {
+  const s = $(idV).value.trim();
+  if (!s) return { v: "", t: tolDef };
+  if (esTexto) return { v: s, t: tolDef };
+  const v = numV(s); if (v === null) return { v: "", t: tolDef };
+  let t = idT ? numV($(idT).value) : null;
+  if (t === null || t <= 0) { t = tolDef; if (idT) $(idT).value = String(tolDef).replace(".", ","); }
+  return { v, t };
+}
+function evaluar(f, cols, vals, tols, nombres) {
+  let incluir = true, cumple = true, puntaje = 0, faltan = 0, det = "", pedidos = 0;
+  for (let k = 0; k < cols.length; k++) {
+    if (vals[k] === "") continue;
+    pedidos++;
+    const v = celda(f, cols[k]);
+    if (tols[k] < 0) {
+      const s = normRosca(v);
+      if (!s) { faltan++; cumple = false; det += nombres[k] + " sin dato; "; }
+      else if (s !== vals[k]) return { incluir: false };
+    } else if (tols[k] === 0) {
+      const s = clave(v);
+      if (!s) { faltan++; cumple = false; det += nombres[k] + " sin dato; "; }
+      else if (s !== clave(vals[k])) { cumple = false; puntaje += 1; det += nombres[k] + " " + txt(v) + "; "; }
+    } else {
+      const x = numV(v);
+      if (x === null || txt(v) === "") { faltan++; cumple = false; det += nombres[k] + " sin dato; "; }
+      else {
+        const dif = Math.abs(x - vals[k]);
+        puntaje += dif / tols[k];
+        if (dif > tols[k] + 1e-7) cumple = false;
+        if (dif > 1e-7) det += `${nombres[k]} ${fmt(x)} (dif ${fmt(dif)}); `;
+      }
+    }
+  }
+  if (pedidos === 0 || faltan === pedidos) incluir = false;
+  return { incluir, cumple, puntaje, faltan, det };
+}
+
+function buscarDiseno() {
+  if (!P) { $("resDis").innerHTML = aviso("Primero cargue la base."); return; }
+  const aplic = $("aplic").value.toUpperCase();
+  let R = entrada("vR", null, -1, true), Ee = entrada("vE", "tE", 0.5), L = entrada("vL", "tL", 2), D = entrada("vD", "tD", 0.2),
+      Cn = entrada("vC", null, 0, true), RI = entrada("vRI", null, -1, true), A = entrada("vA", "tA", 0.5), H = entrada("vH", "tH", 1);
+  const out = $("resDis");
+  if (R.v !== "") { R.v = normRosca(R.v); if (!R.v) { out.innerHTML = aviso("La rosca del perno no se reconoce. Escríbala así: M14x1,5"); return; } }
+  if (RI.v !== "") { RI.v = normRosca(RI.v); if (!RI.v) { out.innerHTML = aviso("La rosca de la carcasa no se reconoce. Escríbala así: M14x1,5"); return; } }
+  const pideP = [R, Ee, L, D, Cn].some(o => o.v !== ""), pideC = [RI, A, H].some(o => o.v !== "");
+  if (!pideP && !pideC) { out.innerHTML = aviso("Escriba al menos una medida del perno o de la carcasa."); return; }
+
+  const cRef = P.c("REFERENCIA"), cTipo = P.c("TIPO"), cApl = P.c("APLICACION"), cEns = P.c("ENSAMBLES"), cFor = P.c("FORJA"), cEsf = P.c("ESFERA");
+  const colsP = [P.c("ROSCA"), cEsf, P.c("LONGITUD TOTAL"), P.c("DIAMETRO ROSCA"), P.c("CONO")];
+  const colsC = [P.c("ROSCA INTERNA"), P.c("ALOJAMIENTO CASQUILLO"), P.c("ALTURA ALOJAMIENTO CASQUILLO")];
+  const res = new Map(), porRef = new Map(), cqEsf = new Map(), lp = [], lc = [];
+  P.filas.forEach((f, i) => {
+    const tipo = txt(f[cTipo]);
+    if (tipo === "Casquillo") cqEsf.set(txt(f[cRef]), f[cEsf]);
+    if (aplic && !txt(f[cApl]).toUpperCase().includes(aplic)) return;
+    let r = null;
+    if (tipo === "Perno" && pideP) { r = evaluar(f, colsP, [R.v, Ee.v, L.v, D.v, Cn.v], [-1, Ee.t, L.t, D.t, 0], ["Rosca", "Esfera", "Longitud", "Diám. rosca", "Cono"]); if (r.incluir) lp.push(i); }
+    else if (tipo === "Carcasa" && pideC) { r = evaluar(f, colsC, [RI.v, A.v, H.v], [-1, A.t, H.t], ["Rosca interna", "Aloj. casquillo", "Altura aloj."]); if (r.incluir) lc.push(i); }
+    if (r && r.incluir) {
+      r.ord = (r.cumple ? 0 : NO_CUMPLE) + r.faltan * 10000 + r.puntaje - (txt(f[cEns]) ? 0.001 : 0);
+      res.set(i, r); porRef.set(txt(f[cRef]), i);
+    }
+  });
+  const porOrd = (a, b) => res.get(a).ord - res.get(b).ord;
+  lp.sort(porOrd); lc.sort(porOrd);
+
+  const eEns = E.c("ENSAMBLE"), eApl = E.c("APLICACION"), eCar = E.c("CARCASA"), eCas = E.c("CASQUILLO"), ePer = E.c("PERNO");
+  const ens = [], vistos = new Set();
+  E.filas.forEach(f => {
+    const fp = porRef.has(txt(f[ePer])) ? porRef.get(txt(f[ePer])) : -1;
+    const fc = porRef.has(txt(f[eCar])) ? porRef.get(txt(f[eCar])) : -1;
+    const llave = txt(f[eEns]) + "|" + txt(f[eCar]) + "|" + txt(f[ePer]);
+    if ((fp < 0 && fc < 0) || vistos.has(llave)) return;
+    vistos.add(llave);
+    let sc = 0, nota = "";
+    if (pideP) { if (fp >= 0) { sc += res.get(fp).ord; nota += res.get(fp).det; } else sc += 2 * NO_CUMPLE; }
+    if (pideC) { if (fc >= 0) { sc += res.get(fc).ord; nota += res.get(fc).det; } else sc += 2 * NO_CUMPLE; }
+    if (Ee.v !== "" && cqEsf.has(txt(f[eCas]))) {
+      const x = numV(cqEsf.get(txt(f[eCas])));
+      if (x !== null && txt(cqEsf.get(txt(f[eCas]))) !== "" && Math.abs(x - Ee.v) > Ee.t) { nota += `Casquillo con esfera ${fmt(x)}; `; sc += NO_CUMPLE; }
+    }
+    ens.push({ f, fp, fc, sc, nota });
+  });
+  ens.sort((a, b) => a.sc - b.sc);
+
+  const estado = (pide, i) => !pide ? "" : i < 0 ? '<span class="et sd">Sin datos</span>' : res.get(i).cumple ? '<span class="et ok">Cumple</span>' : '<span class="et no">No cumple</span>';
+  // veredicto
+  let v, okP = true, okC = true;
+  if (pideP) okP = lp.length > 0 && res.get(lp[0]).cumple;
+  if (pideC) okC = lc.length > 0 && res.get(lc[0]).cumple;
+  const refEns = i => txt(P.filas[i][cRef]) + (txt(P.filas[i][cEns]) ? ` (ensamble ${txt(P.filas[i][cEns])})` : "");
+  if (ens.length && ens[0].sc < NO_CUMPLE) {
+    const f = ens[0].f;
+    v = `Sirve el ensamble ${txt(f[eEns])}: carcasa ${txt(f[eCar])}, casquillo ${txt(f[eCas])}, perno ${txt(f[ePer])}.`;
+  } else if (okP && okC) {
+    v = "Ningún ensamble cumple completo. Se puede combinar:";
+    if (pideC) v += ` carcasa ${refEns(lc[0])};`;
+    if (pideP) v += ` perno ${refEns(lp[0])}.`;
+    if (pideP && pideC) v += " Verificar que el casquillo de la carcasa reciba la esfera del perno.";
+  } else {
+    v = "No aplica ninguna.";
+    if (pideP && lp.length) v += ` Perno más cercano: ${txt(P.filas[lp[0]][cRef])} (${res.get(lp[0]).det}).`;
+    if (pideC && lc.length) v += ` Carcasa más cercana: ${txt(P.filas[lc[0]][cRef])} (${res.get(lc[0]).det}).`;
+  }
+  let h = `<div class="veredicto ${v.startsWith("No") ? "no" : "ok"}">${esc(v)}</div>`;
+  h += `<div class="sec-t">Ensambles más parecidos</div>`;
+  if (!ens.length) h += `<div class="vacio">Ningún ensamble de la base usa las piezas candidatas.</div>`;
+  ens.slice(0, 15).forEach(o => {
+    const f = o.f;
+    h += `<div class="tarj"><div class="tit">${ref(f[eEns])}<span>${estado(pideP, o.fp)} ${estado(pideC, o.fc)}</span></div>
+      <div class="dato"><b>Aplicación:</b> ${esc(txt(f[eApl]))}</div>
+      <div class="dato"><b>Carcasa:</b> ${ref(f[eCar])} · <b>Casquillo:</b> ${ref(f[eCas])} · <b>Perno:</b> ${ref(f[ePer])}</div>
+      ${o.nota ? `<div class="dif">${esc(o.nota)}</div>` : ""}</div>`;
+  });
+  const lista = (titulo, l, cols, etiquetas, vacio) => {
+    let s = `<div class="sec-t">${titulo}</div>`;
+    if (!l.length) return s + `<div class="vacio">${vacio}</div>`;
+    l.slice(0, 20).forEach(i => {
+      const f = P.filas[i], r = res.get(i);
+      s += `<div class="tarj"><div class="tit">${ref(f[cRef])}${r.cumple ? '<span class="et ok">Cumple</span>' : '<span class="et no">No cumple</span>'}</div>
+        <div class="dato"><b>Aplicación:</b> ${esc(txt(f[cApl]))} · <b>Forja:</b> ${ref(f[cFor])}</div>
+        <div class="dato">${cols.map((c, k) => `<b>${etiquetas[k]}:</b> ${esc(fmtCelda(f[c]))}`).join(" · ")}</div>
+        ${r.det ? `<div class="dif">${esc(r.det)}</div>` : ""}
+        ${txt(f[cEns]) ? `<div class="dato"><b>Ensambles:</b> ${refs(f[cEns])}</div>` : ""}</div>`;
+    });
+    return s;
+  };
+  if (pideP) h += lista("Pernos candidatos", lp, [colsP[0], cEsf, colsP[2]], ["Rosca", "Esfera", "Long. total"], "No hay pernos con esa rosca o con esas medidas.");
+  if (pideC) h += lista("Carcasas candidatas", lc, colsC, ["Rosca interna", "Aloj. casquillo", "Altura aloj."], "No hay carcasas con esa rosca o con esas medidas.");
+  out.innerHTML = h;
+  out.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+const fmtCelda = v => typeof v === "number" ? fmt(v) : txt(v) || "-";
+const aviso = t => `<div class="veredicto no">${esc(t)}</div>`;
+const ref = v => txt(v) ? `<span class="ref" data-r="${esc(txt(v))}">${esc(txt(v))}</span>` : "-";
+const refs = v => txt(v).split(/,\s*/).map(ref).join(", ");
+
+// ---------------------------------------------------------------- BUSCAR COMPONENTE
+function coincide(texto, q) {
+  texto = txt(texto); if (!texto) return false;
+  return texto.replace(/\n/g, ",").replace(/\//g, ",").split(",").some(p => { const c = clave(p); return c && (c === q || sinCeros(c) === sinCeros(q)); });
+}
+function buscarComponente() {
+  if (!P) { $("resComp").innerHTML = aviso("Primero cargue la base."); return; }
+  const q = clave($("q").value), parcial = $("parcial").checked, out = $("resComp");
+  if (!q) { out.innerHTML = aviso("Escriba la referencia que quiere buscar."); return; }
+  const cols = ["ENSAMBLE", "APLICACION", "FORJA CARCASA", "CARCASA", "CASQUILLO", "TAPA CASQUILLO", "FORJA PERNO", "PERNO", "GUARDAPOLVO", "TUERCA", "FUENTE"];
+  const nomb = ["Ensamble", "Aplicación", "Forja carcasa", "Carcasa", "Casquillo", "Tapa casquillo", "Forja perno", "Perno", "Guardapolvo", "Tuerca", "Fuente"];
+  const idx = cols.map(c => E.c(c));
+  let hE = "", nE = 0;
+  E.filas.forEach(f => {
+    const como = [];
+    cols.forEach((c, k) => {
+      if (idx[k] < 0 || c === "APLICACION" || c === "FUENTE") return;
+      const s = txt(f[idx[k]]);
+      if (coincide(s, q) || (parcial && clave(s).includes(q))) como.push(nomb[k].toLowerCase());
+    });
+    if (!como.length) return;
+    nE++;
+    hE += `<div class="tarj"><div class="tit">${ref(f[idx[0]])}<span class="et sd">como ${esc(como.join(", "))}</span></div>
+      <div class="dato">${cols.slice(1).map((c, k) => txt(f[idx[k + 1]]) ? `<b>${nomb[k + 1]}:</b> ${k + 1 === 1 || k + 1 === 10 ? esc(txt(f[idx[k + 1]])) : ref(f[idx[k + 1]])}` : "").filter(Boolean).join(" · ")}</div></div>`;
+  });
+  let hP = "", nP = 0;
+  for (const f of P.filas) {
+    const s = txt(f[0]);
+    if (coincide(s, q) || coincide(f[3], q) || (parcial && clave(s).includes(q))) {
+      nP++;
+      hP += `<div class="tarj"><div class="tit">${ref(s)}<span class="et sd">${esc(txt(f[1]))}</span></div><div class="dato">${
+        P.h.slice(1).map((c, j) => txt(f[j + 1]) && j + 1 !== 1 ? `<b>${esc(capital(c))}:</b> ${j + 1 === 3 ? ref(f[j + 1]) : esc(fmtCelda(f[j + 1]))}` : "").filter(Boolean).join(" · ")}</div></div>`;
+      if (nP >= 200) break;
+    }
+  }
+  // cotas agrupadas por matriz y referencia
+  const grupos = new Map(); let nC = 0;
+  const cM = C.c("MATRIZ"), cH = C.c("HOJA ORIGEN"), cR = C.c("REFERENCIA"), cF = C.c("FORJA"), cPr = C.c("PROGRAMA"), cL = C.c("LETRA"), cD = C.c("DESCRIPCION"), cV = C.c("VALOR"), cMx = C.c("MAXIMO"), cMn = C.c("MINIMO");
+  for (const f of C.filas) {
+    if (coincide(f[cR], q) || coincide(f[cF], q) || (parcial && clave(f[cR]).includes(q))) {
+      const k = `${txt(f[cM])} · ${txt(f[cH])} · ${txt(f[cR])}`;
+      if (!grupos.has(k)) grupos.set(k, { f, filas: [] });
+      grupos.get(k).filas.push(f); nC++;
+      if (nC >= 1500) break;
+    }
+  }
+  let hC = "";
+  grupos.forEach((g, k) => {
+    hC += `<details class="grupo caja"><summary>${esc(k)} <span class="et sd">${g.filas.length} cotas</span></summary>
+      <div class="dato"><b>Forja:</b> ${ref(g.f[cF])}${txt(g.f[cPr]) ? ` · <b>Programa:</b> ${esc(txt(g.f[cPr]))}` : ""}</div>
+      <div class="scroll"><table class="cot"><tr><th>Letra</th><th>Descripción</th><th>Valor</th><th>Máx.</th><th>Mín.</th></tr>${
+      g.filas.map(f => `<tr><td>${esc(txt(f[cL]))}</td><td style="text-align:left">${esc(txt(f[cD]))}</td><td>${esc(txt(f[cV]))}</td><td>${esc(fmtCelda(f[cMx]))}</td><td>${esc(fmtCelda(f[cMn]))}</td></tr>`).join("")}</table></div></details>`;
+  });
+  out.innerHTML = `<div class="veredicto ${nE + nP + nC ? "ok" : "no"}">${nE} ensambles, ${nP} piezas, ${nC} cotas.</div>
+    <div class="sec-t">Ensambles donde aparece</div>${hE || '<div class="vacio">No aparece en ningún ensamble de la base.</div>'}
+    <div class="sec-t">Datos de la pieza</div>${hP || '<div class="vacio">No está en la tabla de piezas.</div>'}
+    <div class="sec-t">Cotas en las matrices de operación</div>${hC || '<div class="vacio">No tiene cotas en las matrices convertidas.</div>'}`;
+}
+const TILDES = { "APLICACION": "Aplicación", "DIAMETRO ROSCA": "Diámetro rosca", "DIAMETRO CUELLO": "Diámetro cuello", "ANGULO CUELLO": "Ángulo cuello" };
+const capital = s => { if (TILDES[txt(s)]) return TILDES[txt(s)]; s = txt(s).toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
+
+// ---------------------------------------------------------------- INTERFAZ
+function irA(p) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("act", b.dataset.p === p));
+  document.querySelectorAll(".panel").forEach(s => s.classList.toggle("act", s.id === p));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => irA(b.dataset.p));
+$("bBuscar").onclick = buscarDiseno;
+$("bLimpiar").onclick = () => { ["vR", "vE", "vL", "vD", "vC", "vRI", "vA", "vH"].forEach(i => $(i).value = ""); $("aplic").value = ""; $("resDis").innerHTML = ""; };
+$("bComp").onclick = buscarComponente;
+$("bCompL").onclick = () => { $("q").value = ""; $("parcial").checked = false; $("resComp").innerHTML = ""; };
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") buscarComponente(); });
+document.addEventListener("click", e => {
+  const r = e.target.closest(".ref"); if (!r) return;
+  $("q").value = r.dataset.r; $("parcial").checked = false; irA("comp"); buscarComponente();
+});
+arrancar();
+</script>
+</body>
+</html>
